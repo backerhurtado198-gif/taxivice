@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cliente - Taxi</title>
+    <style>
+        body { background: #0b0214; color: white; font-family: sans-serif; text-align: center; padding-top: 50px; }
+        .box { border: 2px solid #00ffff; display: inline-block; padding: 30px; border-radius: 10px; background: rgba(0,255,255,0.05); }
+        input { width: 90%; padding: 10px; margin: 10px 0; background: #150a26; color: white; border: 1px solid #00ffff; }
+        button { background: #ff007f; color: white; border: none; padding: 12px; width: 95%; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>SOLICITAR TAXI</h2>
+        <input type="text" id="origen" placeholder="¿Dónde estás? (Ej: Plaza Bolivar)">
+        <input type="text" id="destino" placeholder="¿A dónde vas?">
+        <button onclick="enviarMision()">SOLICITAR VIAJE</button>
+    </div>
+    <script>
+        async function enviarMision() {
+            let orig = document.getElementById('origen').value;
+            let dest = document.getElementById('destino').value;
+            if(!orig || !dest) return alert("Llena los campos");
+
+            await fetch('/api/pedir_taxi', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ origen: orig, destino: dest })
+            });
+            alert("¡Viaje enviado a la radio!");
+            document.getElementById('origen').value = '';
+            document.getElementById('destino').value = '';
+        }
+    </script>
+</body>
+</html>

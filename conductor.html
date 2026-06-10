@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Conductor - Radio</title>
+    <style>
+        body { background: #0b0214; color: white; font-family: sans-serif; text-align: center; padding-top: 50px; }
+        .hud { border: 2px solid #ff007f; display: inline-block; padding: 30px; border-radius: 10px; background: rgba(255,0,127,0.05); }
+        .mision { display: none; margin-top: 20px; }
+        .btn { background: #ffcc00; color: black; border: none; padding: 10px 20px; font-weight: bold; text-decoration: none; display: inline-block; margin: 10px; cursor: pointer; }
+        .btn-maps { background: #00ffff; }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <h2>KAUFMANN CABS - RADIO</h2>
+        <div id="esperando">📡 ESPERANDO PASAJERO EN LA LÍNEA...</div>
+        
+        <div id="mision" class="mision">
+            <h3 style="color: #ffcc00;">¡VIAJE RECIBIDO!</h3>
+            <p><strong>Origen:</strong> <span id="txt-origen"></span></p>
+            <p><strong>Destino:</strong> <span id="txt-destino"></span></p>
+            <p style="font-size: 20px; color: #ffcc00;"><strong>Monto:</strong> <span id="txt-monto"></span></p>
+            
+            <a id="btn-maps" class="btn btn-maps" target="_blank">🗺️ VER EN GOOGLE MAPS</a>
+            <button class="btn" onclick="aceptar()">ACEPTAR TARIFA</button>
+        </div>
+    </div>
+
+    <script>
+        let viajeId = null;
+
+        async function chequearRadio() {
+            if(viajeId !== null) return;
+            try {
+                let r = await fetch('/api/buscar_mision');
+                let d = await r.json();
+                if(d.hay_viaje) {
+                    viajeId = d.id;
+                    document.getElementById('txt-origen').innerText = d.origen;
+                    document.getElementById('txt-destino').innerText = d.destino;
+                    document.getElementById('txt-monto').innerText = "Bs. " + d.monto.toFixed(2);
+                    
+                    // Crea el mapa usando el texto del origen de forma 100% segura
+                    document.getElementById('btn-maps').href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.origen);
+                    
+                    document.getElementById('esperando').style.display = 'none';
+                    document.getElementById('mision').style.display = 'block';
+                }
+            } catch(e) { console.log(e); }
+        }
+
+        async function aceptar() {
+            await fetch('/api/aceptar_mision', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: viajeId })
+            });
+            alert("Misión aceptada.");
+            viajeId = null;
+            document.getElementById('mision').style.display = 'none';
+            document.getElementById('esperando').style.display = 'block';
+        }
+
+        setInterval(chequearRadio, 2000);
+    </script>
+</body>
+</html>
